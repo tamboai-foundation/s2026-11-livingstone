@@ -117,12 +117,12 @@ class MessageReaction : TModel<MessageReaction>() {
 
     var message = ModelField(Message::class)
     var user = ModelField(NgomaUser::class)
-    var key = TextField().default("like")
+    var reactionKey = TextField().default("like")
     var createdAt = TimeField().nullable()
 
     @TMignore var message_ by message
     @TMignore var user_ by user
-    @TMignore var key_ by key
+    @TMignore var reactionKey_ by reactionKey
     @TMignore var createdAt_ by createdAt
 
     companion object {
