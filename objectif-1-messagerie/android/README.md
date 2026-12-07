@@ -31,6 +31,21 @@ Les écrans ne changent pas : votre travail est de **concevoir vos modèles TMod
 - Init : `android/app/src/main/kotlin/ai/tambo/foundation/ngoma/NGomaTm.kt` (`DB_VERSION` : l'incrémenter repart d'une base vide).
 - Exemple de modèle : `models/Note.kt`.
 
+### Modèles du client
+
+Les modèles Kotlin sont dans `android/app/src/main/kotlin/ai/tambo/foundation/ngoma/models/`.
+`NgomaUser` porte le profil; `Conversation` porte le contexte et `ConversationMember`
+relie les utilisateurs aux conversations et garde leur état individuel (non lus,
+archivage, brouillon, etc.). `Message` relie une conversation à son auteur, ses
+médias et, si c'est une réponse, au message parent. `Media` conserve une référence
+de fichier et ses métadonnées, pas les octets du média.
+
+Pour le module social, `Publication` relie l'auteur à sa légende et ses médias.
+`PublicationLike` et `CommentLike` modélisent séparément les relations de « j'aime »;
+`Comment` relie l'auteur à la publication et à un commentaire parent facultatif
+(réponse). Les écrans et bridges Flutter restent sur leurs mocks : ces modèles
+définissent le schéma local, ils ne remplacent pas encore les bridges.
+
 ## Charte
 Rouge principal `#E0262D` : `packages/ngoma_design/lib/src/foundations/ngoma_colors.dart`.
 `NgomaMvpMode` doit rester à `false`.
