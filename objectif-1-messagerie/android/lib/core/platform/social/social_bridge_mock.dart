@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 import 'social_bridge.dart';
 
@@ -56,6 +56,9 @@ class UsersBridgeMock extends ChangeNotifier implements UsersBridge {
   );
 
   @override
+  Future<void> get ready async {}
+
+  @override
   List<SocialUser> users([String query = '']) {
     final q = query.trim().toLowerCase();
     return [me, ..._others]
@@ -77,7 +80,7 @@ class UsersBridgeMock extends ChangeNotifier implements UsersBridge {
   }
 
   @override
-  void updateMyProfile({String? name, String? bio}) {
+  Future<void> updateMyProfile({String? name, String? bio}) async {
     if (name != null && name.trim().isNotEmpty) _name = name.trim();
     if (bio != null) _bio = bio.trim();
     notifyListeners();
@@ -101,18 +104,57 @@ class VideoBridgeMock extends ChangeNotifier implements VideoBridge {
           likes: likes,
         );
     _posts.addAll([
-      post(101, 'Ma première application de messagerie, étape par étape ✨', const Duration(hours: 1), {102, 103, 104}),
-      post(102, 'Un petit tour dans les coulisses de notre équipe 🎬', const Duration(hours: 2), {101}),
-      post(103, 'Astuce du jour : tester chaque écran avant de le montrer.', const Duration(hours: 5), {101, 102, 104, 105}),
-      post(104, 'Pourquoi on chiffre les messages ? Explication en 30 secondes.', const Duration(days: 1), {}),
+      post(
+        101,
+        'Ma première application de messagerie, étape par étape ✨',
+        const Duration(hours: 1),
+        {102, 103, 104},
+      ),
+      post(
+        102,
+        'Un petit tour dans les coulisses de notre équipe 🎬',
+        const Duration(hours: 2),
+        {101},
+      ),
+      post(
+        103,
+        'Astuce du jour : tester chaque écran avant de le montrer.',
+        const Duration(hours: 5),
+        {101, 102, 104, 105},
+      ),
+      post(
+        104,
+        'Pourquoi on chiffre les messages ? Explication en 30 secondes.',
+        const Duration(days: 1),
+        {},
+      ),
       post(105, 'Bienvenue sur NGoma 👋', const Duration(days: 2), {101, 102}),
     ]);
     final first = _posts.first.id;
     final c1 = _next++;
     _notes.addAll([
-      PostComment(id: c1, postId: first, authorId: 102, text: 'Bravo, très clair !', time: now.subtract(const Duration(minutes: 50))),
-      PostComment(id: _next++, postId: first, authorId: 103, text: 'Merci pour le partage 🙏', time: now.subtract(const Duration(minutes: 47))),
-      PostComment(id: _next++, postId: first, authorId: 101, text: 'Merci Moussa !', time: now.subtract(const Duration(minutes: 42)), parentId: c1),
+      PostComment(
+        id: c1,
+        postId: first,
+        authorId: 102,
+        text: 'Bravo, très clair !',
+        time: now.subtract(const Duration(minutes: 50)),
+      ),
+      PostComment(
+        id: _next++,
+        postId: first,
+        authorId: 103,
+        text: 'Merci pour le partage 🙏',
+        time: now.subtract(const Duration(minutes: 47)),
+      ),
+      PostComment(
+        id: _next++,
+        postId: first,
+        authorId: 101,
+        text: 'Merci Moussa !',
+        time: now.subtract(const Duration(minutes: 42)),
+        parentId: c1,
+      ),
     ]);
   }
 
@@ -129,7 +171,10 @@ class VideoBridgeMock extends ChangeNotifier implements VideoBridge {
       feed().where((p) => p.authorId == userId).toList();
 
   @override
-  VideoPost publish({required String caption, String? mediaPath}) {
+  Future<VideoPost> publish({
+    required String caption,
+    String? mediaPath,
+  }) async {
     final post = VideoPost(
       id: _next++,
       authorId: mockMeId,
@@ -150,18 +195,20 @@ class VideoBridgeMock extends ChangeNotifier implements VideoBridge {
   }
 
   @override
-  void editPost(int postId, String caption) =>
-      _patchPost(postId, (p) => p.copyWith(caption: caption.trim(), edited: true));
+  Future<void> editPost(int postId, String caption) async => _patchPost(
+    postId,
+    (p) => p.copyWith(caption: caption.trim(), edited: true),
+  );
 
   @override
-  void removePost(int postId) {
+  Future<void> removePost(int postId) async {
     _posts.removeWhere((p) => p.id == postId);
     _notes.removeWhere((c) => c.postId == postId);
     notifyListeners();
   }
 
   @override
-  void toggleLike(int postId) => _patchPost(postId, (p) {
+  Future<void> toggleLike(int postId) async => _patchPost(postId, (p) {
     final likes = {...p.likes};
     if (!likes.add(mockMeId)) likes.remove(mockMeId);
     return p.copyWith(likes: likes);
@@ -173,7 +220,7 @@ class VideoBridgeMock extends ChangeNotifier implements VideoBridge {
         ..sort((a, b) => a.time.compareTo(b.time));
 
   @override
-  void addComment(int postId, String text, {int? parentId}) {
+  Future<void> addComment(int postId, String text, {int? parentId}) async {
     _notes.add(
       PostComment(
         id: _next++,
@@ -195,19 +242,18 @@ class VideoBridgeMock extends ChangeNotifier implements VideoBridge {
   }
 
   @override
-  void editComment(int commentId, String text) => _patchNote(
-    commentId,
-    (c) => c.copyWith(text: text.trim(), edited: true),
-  );
+  Future<void> editComment(int commentId, String text) async =>
+      _patchNote(commentId, (c) => c.copyWith(text: text.trim(), edited: true));
 
   @override
-  void removeComment(int commentId) =>
+  Future<void> removeComment(int commentId) async =>
       _patchNote(commentId, (c) => c.copyWith(text: '', deleted: true));
 
   @override
-  void toggleCommentLike(int commentId) => _patchNote(commentId, (c) {
-    final likes = {...c.likes};
-    if (!likes.add(mockMeId)) likes.remove(mockMeId);
-    return c.copyWith(likes: likes);
-  });
+  Future<void> toggleCommentLike(int commentId) async =>
+      _patchNote(commentId, (c) {
+        final likes = {...c.likes};
+        if (!likes.add(mockMeId)) likes.remove(mockMeId);
+        return c.copyWith(likes: likes);
+      });
 }

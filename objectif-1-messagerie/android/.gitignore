@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# FVM : liens locaux vers le SDK (propres à chaque machine)
+.fvm/flutter_sdk
+.fvm/versions/

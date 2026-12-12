@@ -8,11 +8,13 @@ import ai.tambo.tmodeler.field.common.TextField
 import ai.tambo.tmodeler.model.TMignore
 import ai.tambo.tmodeler.model.TModel
 import ai.tambo.tmodeler.ms.Tms
+import kotlinx.datetime.LocalDateTime
 
 class Publication : TModel<Publication>() {
 
     var author = ModelField(NgomaUser::class)
     var caption = TextField().default("")
+    var mediaPath = TextField().default("")
     var media = ListField(Media::class)
     var createdAt = TimeField().nullable()
     var editedAt = TimeField().nullable()
@@ -20,9 +22,16 @@ class Publication : TModel<Publication>() {
 
     @TMignore var author_ by author
     @TMignore var caption_ by caption
+    @TMignore var mediaPath_ by mediaPath
     @TMignore var media_ by media
-    @TMignore var createdAt_ by createdAt
-    @TMignore var editedAt_ by editedAt
+    @TMignore
+    var createdAt_: LocalDateTime?
+        get() = createdAt.get()
+        set(value) { createdAt.set(value) }
+    @TMignore
+    var editedAt_: LocalDateTime?
+        get() = editedAt.get()
+        set(value) { editedAt.set(value) }
     @TMignore var isDeleted_ by isDeleted
 
     companion object {
@@ -38,7 +47,10 @@ class PublicationLike : TModel<PublicationLike>() {
 
     @TMignore var publication_ by publication
     @TMignore var user_ by user
-    @TMignore var createdAt_ by createdAt
+    @TMignore
+    var createdAt_: LocalDateTime?
+        get() = createdAt.get()
+        set(value) { createdAt.set(value) }
 
     companion object {
         val tms by lazy { Tms(PublicationLike::class) }
@@ -57,10 +69,19 @@ class Comment : TModel<Comment>() {
 
     @TMignore var publication_ by publication
     @TMignore var author_ by author
-    @TMignore var parent_ by parent
+    @TMignore
+    var parent_: Comment?
+        get() = parent.get()
+        set(value) { parent.set(value) }
     @TMignore var content_ by content
-    @TMignore var createdAt_ by createdAt
-    @TMignore var editedAt_ by editedAt
+    @TMignore
+    var createdAt_: LocalDateTime?
+        get() = createdAt.get()
+        set(value) { createdAt.set(value) }
+    @TMignore
+    var editedAt_: LocalDateTime?
+        get() = editedAt.get()
+        set(value) { editedAt.set(value) }
     @TMignore var isDeleted_ by isDeleted
 
     companion object {
@@ -76,7 +97,10 @@ class CommentLike : TModel<CommentLike>() {
 
     @TMignore var comment_ by comment
     @TMignore var user_ by user
-    @TMignore var createdAt_ by createdAt
+    @TMignore
+    var createdAt_: LocalDateTime?
+        get() = createdAt.get()
+        set(value) { createdAt.set(value) }
 
     companion object {
         val tms by lazy { Tms(CommentLike::class) }

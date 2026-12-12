@@ -9,6 +9,20 @@ import 'package:ngoma_design/ngoma_design.dart';
 
 import 'social_widgets.dart';
 
+Future<void> _runSocialCommand(
+  BuildContext context,
+  Future<void> Function() command,
+) async {
+  try {
+    await command();
+  } on Object catch (error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Action impossible : $error')));
+  }
+}
+
 /// Fil de vidéos façon TikTok (M1 SI, module 3) : défilement vertical page par page, publier, aimer, commenter,
 /// modifier et supprimer ses vidéos. Une vidéo publiée depuis la galerie est lue ; sans fichier, carte colorée.
 class VideosScreen extends ConsumerStatefulWidget {
@@ -31,7 +45,10 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
 
   Future<void> _publish() async {
     final published = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => const PublishScreen()),
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const PublishScreen(),
+      ),
     );
     if (published == true && mounted) {
       setState(() => _mineOnly = false);
@@ -48,7 +65,9 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
       body: ListenableBuilder(
         listenable: Listenable.merge([bridge, users]),
         builder: (context, _) {
-          final posts = _mineOnly ? bridge.userPosts(users.me.id) : bridge.feed();
+          final posts = _mineOnly
+              ? bridge.userPosts(users.me.id)
+              : bridge.feed();
           return Stack(
             children: [
               if (posts.isEmpty)
@@ -57,11 +76,16 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _mineOnly ? "Vous n'avez rien publié pour l'instant." : 'Aucune vidéo pour le moment.',
+                        _mineOnly
+                            ? "Vous n'avez rien publié pour l'instant."
+                            : 'Aucune vidéo pour le moment.',
                         style: const TextStyle(color: Colors.white70),
                       ),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: _publish, child: const Text('Publier une vidéo')),
+                      FilledButton(
+                        onPressed: _publish,
+                        child: const Text('Publier une vidéo'),
+                      ),
                     ],
                   ),
                 )
@@ -80,7 +104,10 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                 ),
               SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   child: Row(
                     children: [
                       const SizedBox(width: 90),
@@ -88,9 +115,17 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _TopTab(label: 'Pour vous', on: !_mineOnly, onTap: () => setState(() => _mineOnly = false)),
+                            _TopTab(
+                              label: 'Pour vous',
+                              on: !_mineOnly,
+                              onTap: () => setState(() => _mineOnly = false),
+                            ),
                             const SizedBox(width: 18),
-                            _TopTab(label: 'Mes vidéos', on: _mineOnly, onTap: () => setState(() => _mineOnly = true)),
+                            _TopTab(
+                              label: 'Mes vidéos',
+                              on: _mineOnly,
+                              onTap: () => setState(() => _mineOnly = true),
+                            ),
                           ],
                         ),
                       ),
@@ -101,7 +136,10 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                           minimumSize: const Size(0, 34),
                         ),
                         onPressed: _publish,
-                        child: const Text('+ Publier', style: TextStyle(fontSize: 13)),
+                        child: const Text(
+                          '+ Publier',
+                          style: TextStyle(fontSize: 13),
+                        ),
                       ),
                     ],
                   ),
@@ -152,20 +190,13 @@ class _VideoPage extends StatelessWidget {
   });
 
   Future<void> _edit(BuildContext context) async {
-    final controller = TextEditingController(text: post.caption);
     final caption = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Modifier la légende'),
-        content: TextField(controller: controller, autofocus: true),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Enregistrer')),
-        ],
-      ),
+      builder: (context) => _CaptionDialog(initial: post.caption),
     );
-    controller.dispose();
-    if (caption != null) bridge.editPost(post.id, caption);
+    if (caption != null) {
+      await _runSocialCommand(context, () => bridge.editPost(post.id, caption));
+    }
   }
 
   Future<void> _remove(BuildContext context) async {
@@ -174,12 +205,20 @@ class _VideoPage extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Supprimer cette vidéo ?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
         ],
       ),
     );
-    if (ok == true) bridge.removePost(post.id);
+    if (ok == true) {
+      await _runSocialCommand(context, () => bridge.removePost(post.id));
+    }
   }
 
   @override
@@ -206,7 +245,11 @@ class _VideoPage extends StatelessWidget {
             child: Text(
               post.caption,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         Positioned(
@@ -230,18 +273,30 @@ class _VideoPage extends StatelessWidget {
                   children: [
                     SocialAvatar(name: author, size: 32),
                     const SizedBox(width: 8),
-                    Text(author, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    Text(
+                      author,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       timeAgo(post.time) + (post.edited ? ' · modifié' : ''),
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
                 if (post.hasMedia && post.caption.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(post.caption, style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      post.caption,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
               ],
             ),
@@ -255,7 +310,10 @@ class _VideoPage extends StatelessWidget {
               _Action(
                 icon: liked ? '❤️' : '🤍',
                 label: '${post.likes.length}',
-                onTap: () => bridge.toggleLike(post.id),
+                onTap: () => _runSocialCommand(
+                  context,
+                  () => bridge.toggleLike(post.id),
+                ),
               ),
               const SizedBox(height: 18),
               _Action(
@@ -266,11 +324,22 @@ class _VideoPage extends StatelessWidget {
               if (post.authorId == me) ...[
                 const SizedBox(height: 18),
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, color: Colors.white, size: 30),
-                  onSelected: (v) => v == 'edit' ? _edit(context) : _remove(context),
+                  icon: const Icon(
+                    Icons.more_vert,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                  onSelected: (v) =>
+                      v == 'edit' ? _edit(context) : _remove(context),
                   itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Modifier la légende')),
-                    PopupMenuItem(value: 'delete', child: Text('Supprimer la vidéo')),
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text('Modifier la légende'),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text('Supprimer la vidéo'),
+                    ),
                   ],
                 ),
               ],
@@ -280,6 +349,46 @@ class _VideoPage extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Le contrôleur de saisie appartient au dialogue : il n'est libéré qu'au démontage de la route,
+/// une fois l'animation de fermeture terminée (le libérer juste après `showDialog` provoque
+/// « A TextEditingController was used after being disposed »).
+class _CaptionDialog extends StatefulWidget {
+  const _CaptionDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_CaptionDialog> createState() => _CaptionDialogState();
+}
+
+class _CaptionDialogState extends State<_CaptionDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Modifier la légende'),
+    content: TextField(controller: _controller, autofocus: true),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Annuler'),
+      ),
+      TextButton(
+        onPressed: () => Navigator.pop(context, _controller.text),
+        child: const Text('Enregistrer'),
+      ),
+    ],
+  );
 }
 
 class _Action extends StatelessWidget {
@@ -296,7 +405,14 @@ class _Action extends StatelessWidget {
     child: Column(
       children: [
         Text(icon, style: const TextStyle(fontSize: 30)),
-        Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 12,
+          ),
+        ),
       ],
     ),
   );
@@ -385,15 +501,28 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     super.dispose();
   }
 
-  void _submit(VideoBridge bridge) {
+  Future<void> _submit(VideoBridge bridge) async {
     final value = _text.text.trim();
     if (value.isEmpty) return;
     final editing = _editing;
     final reply = _replyTo;
-    if (editing != null) {
-      bridge.editComment(editing.id, value);
-    } else {
-      bridge.addComment(widget.postId, value, parentId: reply == null ? null : (reply.parentId ?? reply.id));
+    try {
+      if (editing != null) {
+        await bridge.editComment(editing.id, value);
+      } else {
+        await bridge.addComment(
+          widget.postId,
+          value,
+          parentId: reply == null ? null : (reply.parentId ?? reply.id),
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Commentaire impossible : $error')),
+        );
+      }
+      return;
     }
     setState(() {
       _text.clear();
@@ -409,7 +538,9 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     final me = users.me.id;
     String name(int id) => users.user(id)?.name ?? 'Utilisateur';
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.7,
         child: ListenableBuilder(
@@ -417,7 +548,11 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
           builder: (context, _) {
             final all = bridge.comments(widget.postId);
             final visible = all
-                .where((c) => !c.deleted || all.any((r) => r.parentId == c.id && !r.deleted))
+                .where(
+                  (c) =>
+                      !c.deleted ||
+                      all.any((r) => r.parentId == c.id && !r.deleted),
+                )
                 .toList();
             final roots = visible.where((c) => c.parentId == null).toList();
 
@@ -434,25 +569,40 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                       children: [
                         Text(
                           '${name(c.authorId)}  ·  ${timeAgo(c.time)}${c.edited ? ' · modifié' : ''}',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         if (c.deleted)
-                          const Text('Commentaire supprimé', style: TextStyle(fontStyle: FontStyle.italic))
+                          const Text(
+                            'Commentaire supprimé',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          )
                         else ...[
                           Text(c.text),
                           Wrap(
                             spacing: 14,
                             children: [
                               GestureDetector(
-                                onTap: () => bridge.toggleCommentLike(c.id),
-                                child: Text('${c.likes.contains(me) ? '❤️' : '🤍'} ${c.likes.length}', style: const TextStyle(fontSize: 12)),
+                                onTap: () => _runSocialCommand(
+                                  context,
+                                  () => bridge.toggleCommentLike(c.id),
+                                ),
+                                child: Text(
+                                  '${c.likes.contains(me) ? '❤️' : '🤍'} ${c.likes.length}',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ),
                               GestureDetector(
                                 onTap: () => setState(() {
                                   _replyTo = c;
                                   _editing = null;
                                 }),
-                                child: const Text('Répondre', style: TextStyle(fontSize: 12)),
+                                child: const Text(
+                                  'Répondre',
+                                  style: TextStyle(fontSize: 12),
+                                ),
                               ),
                               if (c.authorId == me)
                                 GestureDetector(
@@ -461,12 +611,24 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                                     _replyTo = null;
                                     _text.text = c.text;
                                   }),
-                                  child: const Text('Modifier', style: TextStyle(fontSize: 12)),
+                                  child: const Text(
+                                    'Modifier',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
                                 ),
                               if (c.authorId == me)
                                 GestureDetector(
-                                  onTap: () => bridge.removeComment(c.id),
-                                  child: Text('Supprimer', style: TextStyle(fontSize: 12, color: Colors.red.shade700)),
+                                  onTap: () => _runSocialCommand(
+                                    context,
+                                    () => bridge.removeComment(c.id),
+                                  ),
+                                  child: Text(
+                                    'Supprimer',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.red.shade700,
+                                    ),
+                                  ),
                                 ),
                             ],
                           ),
@@ -486,21 +648,31 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Commentaires (${all.where((c) => !c.deleted).length})',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                 ),
                 const Divider(),
                 Expanded(
                   child: roots.isEmpty
-                      ? const Center(child: Text('Aucun commentaire. Soyez le premier !'))
+                      ? const Center(
+                          child: Text('Aucun commentaire. Soyez le premier !'),
+                        )
                       : ListView(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           children: [
                             for (final c in roots) ...[
                               line(c),
-                              for (final r in visible.where((x) => x.parentId == c.id))
-                                Padding(padding: const EdgeInsets.only(left: 42), child: line(r)),
+                              for (final r in visible.where(
+                                (x) => x.parentId == c.id,
+                              ))
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 42),
+                                  child: line(r),
+                                ),
                             ],
                           ],
                         ),
@@ -508,12 +680,17 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                 if (_replyTo != null || _editing != null)
                   Container(
                     color: NgomaColors.brand50,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(
-                            _editing != null ? 'Modification du commentaire' : 'Réponse à ${name(_replyTo!.authorId)}',
+                            _editing != null
+                                ? 'Modification du commentaire'
+                                : 'Réponse à ${name(_replyTo!.authorId)}',
                             style: const TextStyle(fontSize: 12),
                           ),
                         ),
@@ -548,7 +725,9 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                       ),
                       const SizedBox(width: 8),
                       IconButton.filled(
-                        style: IconButton.styleFrom(backgroundColor: NgomaColors.brand),
+                        style: IconButton.styleFrom(
+                          backgroundColor: NgomaColors.brand,
+                        ),
                         onPressed: () => _submit(bridge),
                         icon: Icon(_editing != null ? Icons.check : Icons.send),
                       ),
@@ -598,7 +777,11 @@ class _PublishScreenState extends ConsumerState<PublishScreen> {
           OutlinedButton.icon(
             onPressed: _pick,
             icon: const Icon(Icons.perm_media_outlined),
-            label: Text(_path == null ? 'Ajouter une photo ou une vidéo (facultatif)' : _path!.split(RegExp(r'[\\/]')).last),
+            label: Text(
+              _path == null
+                  ? 'Ajouter une photo ou une vidéo (facultatif)'
+                  : _path!.split(RegExp(r'[\\/]')).last,
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -615,9 +798,20 @@ class _PublishScreenState extends ConsumerState<PublishScreen> {
               minimumSize: const Size.fromHeight(48),
             ),
             onPressed: canPublish
-                ? () {
-                    ref.read(videoBridgeProvider).publish(caption: _caption.text, mediaPath: _path);
-                    Navigator.of(context).pop(true);
+                ? () async {
+                    try {
+                      await ref
+                          .read(videoBridgeProvider)
+                          .publish(caption: _caption.text, mediaPath: _path);
+                      if (context.mounted) Navigator.of(context).pop(true);
+                    } on Object catch (error) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Publication impossible : $error'),
+                        ),
+                      );
+                    }
                   }
                 : null,
             child: const Text('Publier'),

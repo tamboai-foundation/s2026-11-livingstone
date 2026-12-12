@@ -43,8 +43,24 @@ de fichier et ses métadonnées, pas les octets du média.
 Pour le module social, `Publication` relie l'auteur à sa légende et ses médias.
 `PublicationLike` et `CommentLike` modélisent séparément les relations de « j'aime »;
 `Comment` relie l'auteur à la publication et à un commentaire parent facultatif
-(réponse). Les écrans et bridges Flutter restent sur leurs mocks : ces modèles
-définissent le schéma local, ils ne remplacent pas encore les bridges.
+(réponse). Les bridges Flutter `TModelerSocialBridge` (utilisateurs, vidéos) et
+`MessagingBridgeNative` (messagerie) sont branchés sur ces modèles sur Android ;
+les mocks restent utilisés sur les autres plateformes.
+
+### Champs nullable
+Un champ déclaré `Field().nullable()` ne doit pas être lu via le délégué `by` :
+`TField.getValue()` fait `get()!!` et lève une `NullPointerException` dès que la
+valeur est nulle. On expose un accesseur nullable qui passe par `get()` :
+
+```kotlin
+@TMignore
+var editedAt_: LocalDateTime?
+    get() = editedAt.get()
+    set(value) { editedAt.set(value) }
+```
+
+C'est ce qui a bloqué la lecture des messages (`clientMessageId`, `editedAt`,
+`sequence` nuls) avant correction.
 
 ## Charte
 Rouge principal `#E0262D` : `packages/ngoma_design/lib/src/foundations/ngoma_colors.dart`.
