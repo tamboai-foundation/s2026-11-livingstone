@@ -49,4 +49,3 @@ définissent le schéma local, ils ne remplacent pas encore les bridges.
 ## Charte
 Rouge principal `#E0262D` : `packages/ngoma_design/lib/src/foundations/ngoma_colors.dart`.
 `NgomaMvpMode` doit rester à `false`.
-- Test Git : Nasima Melyani
