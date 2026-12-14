@@ -28,6 +28,11 @@ Les providers choisissent l'implémentation native sur Android :
 `accountBridgeProvider`, `messagingBridgeProvider`, `usersBridgeProvider` /
 `videoBridgeProvider`.
 
+### Conception du SI
+
+Le document `docs/CONCEPTION-SI.md` décrit les entités, leurs champs, les relations,
+les règles métier, le découpage en modules et le contrat des canaux.
+
 ### CRUD par module
 
 | Module | Créer | Lire | Modifier | Supprimer |
