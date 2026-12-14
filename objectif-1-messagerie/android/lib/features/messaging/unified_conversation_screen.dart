@@ -669,11 +669,13 @@ class _UnifiedConversationScreenState
   }
 
   void _cancelContext() {
+    final wasEditing = _editing != null;
     setState(() {
       if (_editing != null) _controller.clear();
       _editing = null;
       _replyTo = null;
     });
+    if (wasEditing) _notifier.composerChanged('');
   }
 
   Future<void> _send() async {

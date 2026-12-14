@@ -743,6 +743,11 @@ class ConversationMessagesNotifier
     debugPrint('[w.time] provider.send: texte validé, longueur=${clean.length}');
     _stopTyping();
     _draftTimer?.cancel();
+    // Sending empties the composer: the stored draft must follow, otherwise
+    // the sent text reappears as « Brouillon » on the next launch.
+    if (allows(MessagingFeature.drafts)) {
+      unawaited(_safe(_bridge.saveDraft(conversationId, '')));
+    }
     _draftPending = null;
     try {
       return await _outbox.enqueue(

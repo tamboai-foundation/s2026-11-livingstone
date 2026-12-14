@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,9 +25,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final me = ref.read(usersBridgeProvider).me;
+    final users = ref.read(usersBridgeProvider);
+    final me = users.me;
     _name = TextEditingController(text: me.name);
     _bio = TextEditingController(text: me.bio);
+    unawaited(_loadProfile(users));
+  }
+
+  Future<void> _loadProfile(UsersBridge users) async {
+    try {
+      await users.ready;
+      if (!mounted) return;
+      _name.text = users.me.name;
+      _bio.text = users.me.bio;
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Chargement du profil impossible : $error')),
+      );
+    }
   }
 
   @override
@@ -47,14 +65,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         title: const Text('Supprimer le compte ?'),
         content: const Text('Cette action est définitive.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
         ],
       ),
     );
     if (ok != true) return;
-    await ref.read(usersBridgeProvider).deleteAccount();
-    await _logout();
+    try {
+      await ref.read(usersBridgeProvider).deleteAccount();
+      await _logout();
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Suppression impossible : $error')),
+      );
+    }
   }
 
   @override
@@ -79,15 +110,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(me.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-                        Text('${mine.length} vidéo${mine.length > 1 ? 's' : ''} publiée${mine.length > 1 ? 's' : ''}'),
+                        Text(
+                          me.name,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          '${mine.length} vidéo${mine.length > 1 ? 's' : ''} publiée${mine.length > 1 ? 's' : ''}',
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              TextField(controller: _name, decoration: const InputDecoration(labelText: 'Nom')),
+              TextField(
+                controller: _name,
+                decoration: const InputDecoration(labelText: 'Nom'),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: _bio,
@@ -101,14 +143,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   backgroundColor: NgomaColors.brand,
                   minimumSize: const Size.fromHeight(48),
                 ),
-                onPressed: () {
-                  users.updateMyProfile(name: _name.text, bio: _bio.text);
-                  setState(() => _saved = true);
+                onPressed: () async {
+                  try {
+                    await users.updateMyProfile(
+                      name: _name.text,
+                      bio: _bio.text,
+                    );
+                    if (mounted) setState(() => _saved = true);
+                  } on Object catch (error) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Enregistrement impossible : $error'),
+                      ),
+                    );
+                  }
                 },
                 child: Text(_saved ? 'Enregistré ✓' : 'Enregistrer'),
               ),
               const SizedBox(height: 24),
-              const Text('Mes vidéos', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text(
+                'Mes vidéos',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 10),
               if (mine.isEmpty)
                 const Text("Vous n'avez rien publié pour l'instant.")
@@ -124,7 +181,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               const SizedBox(height: 24),
               OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
                 onPressed: _logout,
                 child: const Text('Se déconnecter'),
               ),

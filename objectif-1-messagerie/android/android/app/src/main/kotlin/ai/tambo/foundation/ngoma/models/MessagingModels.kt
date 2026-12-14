@@ -9,6 +9,7 @@ import ai.tambo.tmodeler.field.common.TextField
 import ai.tambo.tmodeler.model.TMignore
 import ai.tambo.tmodeler.model.TModel
 import ai.tambo.tmodeler.ms.Tms
+import kotlinx.datetime.LocalDateTime
 
 class Conversation : TModel<Conversation>() {
 
@@ -38,7 +39,10 @@ class Conversation : TModel<Conversation>() {
     @TMignore var contextStatus_ by contextStatus
     @TMignore var contextRoute_ by contextRoute
     @TMignore var closedReason_ by closedReason
-    @TMignore var avatar_ by avatar
+    @TMignore
+    var avatar_: Media?
+        get() = avatar.get()
+        set(value) { avatar.set(value) }
 
     companion object {
         val tms by lazy { Tms(Conversation::class) }
@@ -63,8 +67,14 @@ class ConversationMember : TModel<ConversationMember>() {
     @TMignore var conversation_ by conversation
     @TMignore var user_ by user
     @TMignore var role_ by role
-    @TMignore var joinedAt_ by joinedAt
-    @TMignore var lastReadAt_ by lastReadAt
+    @TMignore
+    var joinedAt_: LocalDateTime?
+        get() = joinedAt.get()
+        set(value) { joinedAt.set(value) }
+    @TMignore
+    var lastReadAt_: LocalDateTime?
+        get() = lastReadAt.get()
+        set(value) { lastReadAt.set(value) }
     @TMignore var unreadCount_ by unreadCount
     @TMignore var isMarkedUnread_ by isMarkedUnread
     @TMignore var isMuted_ by isMuted
@@ -89,6 +99,7 @@ class Message : TModel<Message>() {
     var editedAt = TimeField().nullable()
     var delivery = TextField().default("sent")
     var isDeleted = BoolField().default(false)
+    var deletedForUserIds = TextField().default("")
     var isForwarded = BoolField().default(false)
     var sequence = IntField().nullable()
     var replyTo = ModelField(Message::class).nullable()
@@ -98,14 +109,30 @@ class Message : TModel<Message>() {
     @TMignore var sender_ by sender
     @TMignore var content_ by content
     @TMignore var type_ by type
-    @TMignore var clientMessageId_ by clientMessageId
-    @TMignore var createdAt_ by createdAt
-    @TMignore var editedAt_ by editedAt
+    @TMignore
+    var clientMessageId_: Long?
+        get() = clientMessageId.get()
+        set(value) { clientMessageId.set(value) }
+    @TMignore
+    var createdAt_: LocalDateTime?
+        get() = createdAt.get()
+        set(value) { createdAt.set(value) }
+    @TMignore
+    var editedAt_: LocalDateTime?
+        get() = editedAt.get()
+        set(value) { editedAt.set(value) }
     @TMignore var delivery_ by delivery
     @TMignore var isDeleted_ by isDeleted
+    @TMignore var deletedForUserIds_ by deletedForUserIds
     @TMignore var isForwarded_ by isForwarded
-    @TMignore var sequence_ by sequence
-    @TMignore var replyTo_ by replyTo
+    @TMignore
+    var sequence_: Long?
+        get() = sequence.get()
+        set(value) { sequence.set(value) }
+    @TMignore
+    var replyTo_: Message?
+        get() = replyTo.get()
+        set(value) { replyTo.set(value) }
     @TMignore var attachments_ by attachments
 
     companion object {
@@ -123,7 +150,10 @@ class MessageReaction : TModel<MessageReaction>() {
     @TMignore var message_ by message
     @TMignore var user_ by user
     @TMignore var reactionKey_ by reactionKey
-    @TMignore var createdAt_ by createdAt
+    @TMignore
+    var createdAt_: LocalDateTime?
+        get() = createdAt.get()
+        set(value) { createdAt.set(value) }
 
     companion object {
         val tms by lazy { Tms(MessageReaction::class) }
