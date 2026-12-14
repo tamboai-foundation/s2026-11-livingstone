@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
@@ -195,8 +197,10 @@ class AccountBridgeNative implements AccountBridge, AccountSessionEventsBridge {
   }
 }
 
+/// Compte local TModeler sur Android ; mock sur les autres plateformes.
 final accountBridgeProvider = Provider<AccountBridge>(
-  (ref) => AccountBridgeMock(),
+  (ref) =>
+      Platform.isAndroid ? const AccountBridgeNative() : AccountBridgeMock(),
 );
 
 /// Account address wire port. IDs and pagination are allocated by Kotlin.

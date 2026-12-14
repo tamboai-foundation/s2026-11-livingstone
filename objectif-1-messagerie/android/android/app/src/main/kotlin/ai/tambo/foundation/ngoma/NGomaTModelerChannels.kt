@@ -44,6 +44,7 @@ object NGomaTModelerChannels {
                 }
             })
         MessagingTModelerChannel.register(engine)
+        AccountTModelerChannel.register(engine, app)
     }
 
     private fun handleSocial(call: MethodCall, result: MethodChannel.Result) {

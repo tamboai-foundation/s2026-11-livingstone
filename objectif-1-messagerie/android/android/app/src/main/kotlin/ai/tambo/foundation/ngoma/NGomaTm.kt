@@ -23,7 +23,7 @@ import java.io.File
  */
 object NGomaTm {
     /** Increment to restart every device from an empty database. */
-    const val DB_VERSION = 3
+    const val DB_VERSION = 4
 
     private var started = false
 

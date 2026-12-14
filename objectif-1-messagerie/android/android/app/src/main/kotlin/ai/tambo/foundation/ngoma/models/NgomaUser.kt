@@ -19,10 +19,17 @@ class NgomaUser : TModel<NgomaUser>() {
     var email = TextField().default("")
     var phone = TextField().default("")
     var bio = TextField().default("")
+    var city = TextField().default("")
+    var address = TextField().default("")
+    var dob = TextField().default("")
+    var gender = TextField().default("")
+    var passwordHash = TextField().default("")
+    var passwordSalt = TextField().default("")
     var isDeleted = BoolField().default(false)
     var kycStatus = TextField().default("unknown")
     var preferredLanguage = TextField().default("fr")
     var joinedAt = TimeField().nullable()
+    var lastLoginAt = TimeField().nullable()
     var avatar = ModelField(Media::class).nullable()
 
     @TMignore var appId_ by appId
@@ -32,6 +39,12 @@ class NgomaUser : TModel<NgomaUser>() {
     @TMignore var email_ by email
     @TMignore var phone_ by phone
     @TMignore var bio_ by bio
+    @TMignore var city_ by city
+    @TMignore var address_ by address
+    @TMignore var dob_ by dob
+    @TMignore var gender_ by gender
+    @TMignore var passwordHash_ by passwordHash
+    @TMignore var passwordSalt_ by passwordSalt
     @TMignore var isDeleted_ by isDeleted
     @TMignore var kycStatus_ by kycStatus
     @TMignore var preferredLanguage_ by preferredLanguage
@@ -40,6 +53,11 @@ class NgomaUser : TModel<NgomaUser>() {
     var joinedAt_: LocalDateTime?
         get() = joinedAt.get()
         set(value) { joinedAt.set(value) }
+
+    @TMignore
+    var lastLoginAt_: LocalDateTime?
+        get() = lastLoginAt.get()
+        set(value) { lastLoginAt.set(value) }
 
     @TMignore
     var avatar_: Media?

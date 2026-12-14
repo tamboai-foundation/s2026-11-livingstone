@@ -47,3 +47,6 @@ app.*.map.json
 # FVM : liens locaux vers le SDK (propres à chaque machine)
 .fvm/flutter_sdk
 .fvm/versions/
+
+# Cache du compilateur Kotlin
+/android/.kotlin/

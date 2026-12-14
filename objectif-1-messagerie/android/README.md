@@ -18,11 +18,28 @@ Barre d'onglets en bas : **Messages**, **Vidéos**, **Personnes**, **Profil**.
 Code des nouveaux écrans : `lib/features/social/` ; modèles et ponts : `lib/core/platform/social/` (`UsersBridge`, `VideoBridge` et leurs mocks).
 
 ## Mocks (niveau ui-bridge-TModeler)
-- Compte : `lib/core/platform/account/account_bridge_mock.dart` (tout identifiant/mot de passe connecte ; session dans SharedPreferences).
-- Messagerie : `lib/core/platform/messaging/messaging_bridge_mock.dart` (activé dans `messaging_bridge_provider.dart`).
+Sur Android, les trois modules passent par TModeler. Les mocks ne servent plus que
+de repli sur les autres plateformes (macOS, web, tests) :
+- Compte : `lib/core/platform/account/account_bridge_mock.dart`.
+- Messagerie : `lib/core/platform/messaging/messaging_bridge_mock.dart`.
+- Utilisateurs et vidéos : `lib/core/platform/social/social_bridge_mock.dart`.
 
-Pour passer à TModeler : implémenter `AccountBridge` / `MessagingBridge` avec TModeler et changer les providers.
-- Utilisateurs et vidéos : `lib/core/platform/social/social_bridge.dart` (`UsersBridge`, `VideoBridge`, providers `usersBridgeProvider` / `videoBridgeProvider`), mocks dans `social_bridge_mock.dart`.
+Les providers choisissent l'implémentation native sur Android :
+`accountBridgeProvider`, `messagingBridgeProvider`, `usersBridgeProvider` /
+`videoBridgeProvider`.
+
+### CRUD par module
+
+| Module | Créer | Lire | Modifier | Supprimer |
+| --- | --- | --- | --- | --- |
+| 1. Utilisateurs | inscription (`register`), connexion (`login`) | Personnes, Profil, session restaurée | nom, bio, champs du compte | suppression du compte (profil + médias + contenus) |
+| 2. Messagerie | conversation directe, message, réaction, brouillon | inbox, messages, non-lus | message (auteur seul), drapeaux de conversation | message pour moi / pour tous (auteur seul) |
+| 3. Vidéos | publication (légende et/ou média) | fil, « Mes vidéos » | légende (auteur seul), likes | publication (auteur seul) et ses commentaires/likes |
+
+Le compte local est l'utilisateur `appId = 1` (même identité que la messagerie et
+le social). Le mot de passe n'est jamais stocké en clair : `NgomaUser.passwordHash`
+/ `passwordSalt` gardent un SHA-256 salé. Le drapeau de session est conservé dans
+`SharedPreferences` (`ngoma_account`), la ligne elle-même reste dans TModeler.
 
 Les écrans ne changent pas : votre travail est de **concevoir vos modèles TModeler** (utilisateur, conversation, message, publication, commentaire, j'aime) puis d'écrire les implémentations des interfaces à partir de ces modèles. Les photos et vidéos choisies dans l'interface sont des fichiers : à enregistrer comme médias TModeler.
 
