@@ -29,3 +29,4 @@ Posez vos questions à votre Team Lead, puis à la formation (contact@tamboai.co
 - Test Git : Nelly Michèle Foyet
 - Test Git : Andoniaina Patrice
 - Test Git : Nasima Melyani
+- Test Git : Frеud Аnаtο
