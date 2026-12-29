@@ -65,6 +65,7 @@ Les tests automatiques vérifient cette règle pour **toutes les clés valides**
 | `lib/double_anneau.dart` | La méthode `DoubleAnneau` (`proteger`, `deproteger`, `tableProtection`, `tableDeProtection`). |
 | `test/double_anneau_test.dart` | Les tests : exemple de référence, règle d'or, aller-retour exact, clés. |
 | `example/demo.dart` | Petite démonstration en ligne de commande. |
+| `example/tableau.dart` | Affiche les deux anneaux et la table de protection d'une clé (pratique à projeter). |
 
 ## Vérifier soi-même
 
@@ -76,6 +77,7 @@ dart test
 dart analyze
 dart run example/demo.dart
 dart run example/demo.dart "BONJOUR" 2 3
+dart run example/tableau.dart          # les deux anneaux côte à côte (clé 2, 3)
 ```
 
 ## Comprendre pour la Mastery Session
