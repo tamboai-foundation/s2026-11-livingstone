@@ -1,0 +1,12 @@
+name: cy_m01_exercice_1
+description: >-
+  CY-M01 – Exercice 1 : Le Double Anneau, une méthode inventée pour protéger
+  puis déprotéger exactement un texte alphabétique.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.5.0
+
+dev_dependencies:
+  test: ^1.29.0

@@ -1,0 +1,3 @@
+# Fichiers générés localement par Dart / pub
+.dart_tool/
+pubspec.lock
